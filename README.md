@@ -82,6 +82,29 @@
 2. **GREEN** — 실패를 통과시키는 **최소 구현**만 `src/cart.py`에 추가한다. 구현 줄에는 충족한 계약 ID를 주석으로 단다.
 3. **REFACTOR** — 모든 테스트가 통과한 상태에서만 구조를 개선한다. 리팩터 전후 `pytest -q`로 동작 불변을 확인한다.
 
+## REFACTOR 계획 (Track B · subtotal)
+
+`subtotal`이 E-1(`TypeError`) 검증, E-2(`ValueError`) 검증, INV-1 합산을 한 함수에서 처리하고 있다. 다음 REFACTOR에서는 **E-2 검증만** `_validate_line_items(items)`로 추출하여 Mixed Responsibilities를 완화한다. E-1 검증은 `subtotal`에 그대로 둔다.
+
+### 범위
+
+- **변경 파일:** `src/cart.py`만 (`tests/` 수정 없음)
+- **추출 대상:** 음수 `price` / `qty` 검증(E-2) → `_validate_line_items(items)`
+- **제외:** `sum()` 변환, 상수 추출, `apply_threshold_discount` / `final_total` / `THRESHOLD` 관련 작업
+
+### 동작 불변 체크리스트
+
+리팩터 전후 `pytest -q`로 아래가 그대로인지 확인한다.
+
+- E-1: `items is None` → `TypeError`
+- E-2: 음수 항목 → `ValueError`(인덱스 메시지 포함)
+- INV-1: 유효 입력 합계 7000 등 기존 합산 결과 유지
+
+### 완료 기준
+
+- 리팩터 **전후** `pytest -q` 전부 GREEN
+- 예상 diff: `cart.py` +3~5줄
+
 ## 테스트 실행
 
 ```bash
